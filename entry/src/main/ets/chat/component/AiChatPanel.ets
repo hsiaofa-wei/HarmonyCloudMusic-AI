@@ -13,7 +13,6 @@ export struct AiChatPanel {
   @State speakingMessageId: string = ''
   @State enableThinking: boolean = false
   @State expandedReasoningIds: string[] = []
-  @State reasoningUiVersion: number = 0
   private chatService: ChatService = ChatService.getInstance()
   private speechService: SpeechService = SpeechService.getInstance()
   private scroller: Scroller = new Scroller()
@@ -32,7 +31,6 @@ export struct AiChatPanel {
     }
     this.isSpeaking = false
     this.speakingMessageId = ''
-    this.reasoningUiVersion = this.reasoningUiVersion + 1
     this.speechService.stopSpeak()
   }
 
@@ -52,7 +50,6 @@ export struct AiChatPanel {
     }
     this.isSpeaking = true
     this.speakingMessageId = message.id
-    this.reasoningUiVersion = this.reasoningUiVersion + 1
     this.speechService.speak(speechText, message.id)
   }
 
@@ -60,7 +57,6 @@ export struct AiChatPanel {
     if (this.isSpeaking && this.speakingMessageId === message.id) {
       this.isSpeaking = false
       this.speakingMessageId = ''
-      this.reasoningUiVersion = this.reasoningUiVersion + 1
       this.speechService.stopSpeak()
     }
   }
@@ -95,7 +91,6 @@ export struct AiChatPanel {
       next.push(messageId)
     }
     this.expandedReasoningIds = next
-    this.reasoningUiVersion = this.reasoningUiVersion + 1
   }
 
   @Builder
@@ -310,9 +305,8 @@ export struct AiChatPanel {
           }
         }, (message: Message) =>
           `${message.id}_${message.status}_${message.content.length}_${message.reasoningContent.length}_` +
-          `${this.reasoningUiVersion}_` +
           `${this.isReasoningExpanded(message.id, message.status === MessageStatus.SENDING)}_` +
-          `${this.isSpeaking}_${this.speakingMessageId}`)
+          `${this.isSpeaking && this.speakingMessageId === message.id}`)
       }
       .layoutWeight(1)
       .width('100%')
